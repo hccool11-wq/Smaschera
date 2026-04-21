@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>L'Impact du Parfum sur le Microbiote Cutané — Projet STL</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<style>
+* { scroll-behavior: smooth; box-sizing: border-box; }
+body { background: #0f172a; color: #f1f5f9; font-family: 'Inter', system-ui, sans-serif; margin: 0; }
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: #0f172a; }
+::-webkit-scrollbar-thumb { background: #22d3ee; border-radius: 2px; }
+
+.glass {
+  background: rgba(255,255,255,0.04);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255,255,255,0.08);
+}
+.glass-cyan {
+  background: rgba(34,211,238,0.06);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(34,211,238,0.15);
+}
+.gradient-text {
+  background: linear-gradient(135deg, #22d3ee 0%, #a855f7 50%, #f43f5e 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.neon-cyan { color: #22d3ee; }
+.text-glow-cyan { text-shadow: 0 0 30px rgba(34,211,238,0.4); }
+
+.hero-bg {
+  background:
+    radial-gradient(ellipse 80% 60% at 15% 40%, rgba(34,211,238,0.08) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 50% at 85% 15%, rgba(168,85,247,0.08) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 40% at 50% 85%, rgba(244,63,94,0.06) 0%, transparent 50%),
+    #0f172a;
+}
+
+.card-hover {
+  transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+.card-hover:hover {
+  transform: translateY(-5px);
+  border-color: rgba(34,211,238,0.35) !important;
+  box-shadow: 0 12px 40px rgba(34,211,238,0.12);
+}
+
+@keyframes float {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+@keyframes pulseRing {
+  0%,100% { transform: scale(0.95); opacity: 0.5; }
+  50% { transform: scale(1.05); opacity: 0.25; }
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes popIn {
+  from { transform: scale(0); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+@keyframes scanline {
+  0% { top: 0%; }
+  100% { top: 100%; }
+}
+
+.float { animation: float 5s ease-in-out infinite; }
+.pulse-ring { animation: pulseRing 3s ease-in-out infinite; }
+
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.reveal.show { opacity: 1; transform: translateY(0); }
+.reveal-left {
+  opacity: 0;
+  transform: translateX(-28px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.reveal-left.show { opacity: 1; transform: translateX(0); }
+
+.badge-I { background: rgba(239,68,68,0.15); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); }
+.badge-F { background: rgba(249,115,22,0.15); color: #fdba74; border: 1px solid rgba(249,115,22,0.4); }
+.badge-P { background: rgba(16,185,129,0.15); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.4); }
+
+.atom-g { animation: popIn 0.4s ease backwards; transform-box: fill-box; transform-origin: center; }
+.bond-line { stroke-dasharray: 120; stroke-dashoffset: 120; animation: draw 0.6s ease forwards; }
+
+.tab-btn {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.08);
+  color: #94a3b8;
+  transition: all 0.2s;
+  cursor: pointer;
+}
+.tab-btn:hover { color: #22d3ee; border-color: rgba(34,211,238,0.3); }
+.tab-btn.active {
+  background: rgba(34,211,238,0.1);
+  border-color: rgba(34,211,238,0.45);
+  color: #22d3ee;
+}
+
+#navbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  background: rgba(15,23,42,0.7);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  transition: border-color 0.3s;
+}
+#navbar.scrolled { border-bottom-color: rgba(34,211,238,0.15); }
+
+.section-tag {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 0.7rem; font-weight: 700;
+  letter-spacing: 0.15em; text-transform: uppercase;
+  color: #22d3ee; opacity: 0.9;
+}
+
+.grid-bg {
+  background-image:
+    linear-gradient(rgba(34,211,238,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(34,211,238,0.025) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.scanline {
+  position: absolute; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(34,211,238,0.15), transparent);
+  animation: scanline 5s linear infinite;
+  pointer-events: none;
+}
+
+.hm-cell { transition: transform 0.2s, box-shadow 0.2s; }
+.hm-cell:hover {
+  transform: scale(1.08);
+  box-shadow: 0 0 16px rgba(34,211,238,0.25);
+  z-index: 10; position: relative;
+}
+
+em.sci { font-style: italic; font-weight: 500; }
+</style>
+</head>
+<body class="grid-bg">
+
+<!-- ════════════ NAVBAR ════════════ -->
+<nav id="navbar">
+  <div class="max-w-7xl mx-auto px-4 h-14 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <div class="w-7 h-7 rounded-lg flex items-center justify-center" style="background: linear-gradient(135deg,#22d3ee,#a855f7)">
+        <i data-lucide="flask-conical" class="w-4 h-4 text-white"></i>
+      </div>
+      <span class="text-xs font-bold tracking-widest text-cyan-400 uppercase">STL · 2024</span>
+    </div>
+    <div class="hidden md:flex items-center gap-1">
+      <a href="#hero" class="px-3 py-1.5 text-xs text-slate-400 hover:text-cyan-400 transition-colors rounded-lg hover:bg-cyan-400/5">Accueil</a>
+      <a href="#microbiote" class="px-3 py-1.5 text-xs text-slate-400 hover:text-cyan-400 transition-colors rounded-lg hover:bg-cyan-400/5">Microbiote</a>
+      <a href="#chimie" class="px-3 py-1.5 text-xs text-slate-400 hover:text-cyan-400 transition-colors rounded-lg hover:bg-cyan-400/5">Chimie</a>
+      <a href="#cmi" class="px-3 py-1.5 text-xs text-slate-400 hover:text-cyan-400 transition-colors rounded-lg hover:bg-cyan-400/5">Dashboard CMI</a>
+      <a href="#conclusion" class="px-3 py-1.5 text-xs text-slate-400 hover:text-cyan-400 transition-colors rounded-lg hover:bg-cyan-400/5">Conclusion</a>
+    </div>
+    <div class="glass-cyan rounded-full px-3 py-1 text-xs text-cyan-300 hidden sm:block">Manon · Enzo · Sofiane</div>
+  </div>
+</nav>
+
+<!-- ════════════ HERO ════════════ -->
+<section id="hero" class="hero-bg relative min-h-screen flex items-center justify-center overflow-hidden pt-14">
+  <div class="scanline"></div>
+  <canvas id="particles" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+
+  <div class="absolute top-1/4 right-1/4 w-80 h-80 rounded-full pulse-ring" style="background: radial-gradient(circle, rgba(168,85,247,0.07) 0%, transparent 70%);"></div>
+  <div class="absolute bottom-1/3 left-1/5 w-64 h-64 rounded-full pulse-ring" style="background: radial-gradient(circle, rgba(34,211,238,0.07) 0%, transparent 70%); animation-delay: 1.5s;"></div>
+
+  <div class="relative z-10 text-center max-w-5xl mx-auto px-4 py-20">
+    <div class="inline-flex items-center gap-2 glass rounded-full px-4 py-2 mb-10 text-xs tracking-widest uppercase text-cyan-400" style="animation: fadeUp 0.6s ease both; animation-delay: 0.1s;">
+      <i data-lucide="microscope" class="w-3 h-3"></i>
+      <span>Projet Technologique — Terminale STL</span>
+    </div>
+
+    <h1 style="animation: fadeUp 0.7s ease both; animation-delay: 0.3s;" class="text-5xl md:text-7xl font-black mb-4 leading-none tracking-tight">
+      <span class="gradient-text">L'Impact du Parfum</span>
+    </h1>
+    <h2 style="animation: fadeUp 0.7s ease both; animation-delay: 0.45s;" class="text-3xl md:text-5xl font-light text-slate-300 mb-2">sur le</h2>
+    <h2 style="animation: fadeUp 0.7s ease both; animation-delay: 0.55s;" class="text-3xl md:text-5xl font-bold neon-cyan text-glow-cyan mb-10">Microbiote Cutané</h2>
+
+    <p style="animation: fadeUp 0.7s ease both; animation-delay: 0.7s;" class="text-slate-400 text-base md:text-lg max-w-2xl mx-auto mb-10 leading-relaxed">
+      Étude de la Concentration Minimale Inhibitrice (CMI) de molécules aromatiques sur
+      <em class="sci text-cyan-300">Staphylococcus epidermidis</em> et
+      <em class="sci text-violet-400">Pseudomonas aeruginosa</em>
+    </p>
+
+    <div style="animation: fadeUp 0.7s ease both; animation-delay: 0.85s;" class="flex flex-wrap justify-center gap-3 mb-12">
+      <span class="glass px-5 py-2 rounded-full text-sm font-semibold text-rose-300" style="border: 1px solid rgba(244,63,94,0.3);">👩‍🔬 Manon</span>
+      <span class="glass px-5 py-2 rounded-full text-sm font-semibold text-cyan-300" style="border: 1px solid rgba(34,211,238,0.3);">👨‍🔬 Enzo</span>
+      <span class="glass px-5 py-2 rounded-full text-sm font-semibold text-violet-300" style="border: 1px solid rgba(168,85,247,0.3);">👨‍🔬 Sofiane</span>
+    </div>
+
+    <div style="animation: fadeUp 0.7s ease both; animation-delay: 1s;" class="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-3xl mx-auto">
+      <div class="glass-cyan rounded-2xl p-4 text-center card-hover">
+        <div class="text-3xl font-black text-cyan-400">6</div>
+        <div class="text-xs text-slate-500 mt-1">Substances testées</div>
+      </div>
+      <div class="glass rounded-2xl p-4 text-center card-hover" style="border-color: rgba(168,85,247,0.2)">
+        <div class="text-3xl font-black text-violet-400">2</div>
+        <div class="text-xs text-slate-500 mt-1">Souches bactériennes</div>
+      </div>
+      <div class="glass rounded-2xl p-4 text-center card-hover" style="border-color: rgba(244,63,94,0.2)">
+        <div class="text-3xl font-black text-rose-400">4</div>
+        <div class="text-xs text-slate-500 mt-1">Dilutions / série</div>
+      </div>
+      <div class="glass rounded-2xl p-4 text-center card-hover" style="border-color: rgba(251,191,36,0.2)">
+        <div class="text-3xl font-black text-amber-400">+10<sup class="text-lg">6</sup></div>
+        <div class="text-xs text-slate-500 mt-1">m.o/cm² (peau)</div>
+      </div>
+    </div>
+
+    <div style="animation: fadeUp 0.7s ease both; animation-delay: 1.2s;" class="mt-14 flex flex-col items-center gap-2 text-slate-600 text-xs">
+      <span>Défiler</span>
+      <div class="float w-px h-10 bg-gradient-to-b from-cyan-400/60 to-transparent"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════ MICROBIOTE ════════════ -->
+<section id="microbiote" class="py-24 px-4">
+  <div class="max-w-7xl mx-auto">
+
+    <div class="text-center mb-16 reveal">
+      <div class="section-tag mb-4"><i data-lucide="activity" class="w-3 h-3"></i> Contexte scientifique</div>
+      <h2 class="text-4xl md:text-5xl font-black">L'Écosystème <span class="gradient-text">Cutané</span></h2>
+      <p class="text-slate-400 max-w-xl mx-auto mt-4 text-sm leading-relaxed">
+        Notre peau abrite un microbiote complexe dont l'équilibre est fondamental à notre santé. Il repose sur 4 piliers.
+      </p>
+    </div>
+
+    <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-5">
+      <div class="glass card-hover rounded-2xl p-6 reveal" style="transition-delay: 0.05s">
+        <div class="w-11 h-11 rounded-xl flex items-center justify-center mb-5" style="background: rgba(34,211,238,0.1); border: 1px solid rgba(34,211,238,0.2)">
+          <i data-lucide="layers" class="w-5 h-5 text-cyan-400"></i>
+        </div>
+        <div class="text-2xl font-black text-cyan-400 mb-1">+10<sup class="text-lg">6</sup></div>
+        <h3 class="font-bold text-white mb-2">Densité Microbienne</h3>
+        <p class="text-slate-400 text-xs leading-relaxed">Plus d'un million de micro-organismes par cm² colonisent notre épiderme, formant un écosystème unique à chaque individu.</p>
+        <div class="mt-4 pt-3 border-t border-slate-800 text-xs font-mono text-cyan-400/50">m.o/cm²</div>
+      </div>
+
+      <div class="glass card-hover rounded-2xl p-6 reveal" style="transition-delay: 0.1s">
+        <div class="w-11 h-11 rounded-xl flex items-center justify-center mb-5" style="background: rgba(168,85,247,0.1); border: 1px solid rgba(168,85,247,0.2)">
+          <i data-lucide="shield" class="w-5 h-5 text-violet-400"></i>
+        </div>
+        <div class="text-2xl font-black text-violet-400 mb-1">Immune</div>
+        <h3 class="font-bold text-white mb-2">Régulation Immunitaire</h3>
+        <p class="text-slate-400 text-xs leading-relaxed">Le microbiote entraîne et régule le système immunitaire cutané, permettant de distinguer les pathogènes des commensaux.</p>
+        <div class="mt-4 pt-3 border-t border-slate-800 text-xs font-mono text-violet-400/50">Homéostasie</div>
+      </div>
+
+      <div class="glass card-hover rounded-2xl p-6 reveal" style="transition-delay: 0.15s">
+        <div class="w-11 h-11 rounded-xl flex items-center justify-center mb-5" style="background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.2)">
+          <i data-lucide="zap" class="w-5 h-5 text-emerald-400"></i>
+        </div>
+        <div class="text-2xl font-black text-emerald-400 mb-1">Repair</div>
+        <h3 class="font-bold text-white mb-2">Auto-Réparation</h3>
+        <p class="text-slate-400 text-xs leading-relaxed">Les micro-organismes bénéfiques favorisent la cicatrisation et le renouvellement cellulaire de l'épiderme.</p>
+        <div class="mt-4 pt-3 border-t border-slate-800 text-xs font-mono text-emerald-400/50">Régénération</div>
+      </div>
+
+      <div class="glass card-hover rounded-2xl p-6 reveal" style="transition-delay: 0.2s">
+        <div class="w-11 h-11 rounded-xl flex items-center justify-center mb-5" style="background: rgba(244,63,94,0.1); border: 1px solid rgba(244,63,94,0.2)">
+          <i data-lucide="lock" class="w-5 h-5 text-rose-400"></i>
+        </div>
+        <div class="text-2xl font-black text-rose-400 mb-1">Barrière</div>
+        <h3 class="font-bold text-white mb-2">Protection Physico-Chimique</h3>
+        <p class="text-slate-400 text-xs leading-relaxed">Formation d'une barrière physique et chimique contre les pathogènes via la compétition microbienne et un pH acide.</p>
+        <div class="mt-4 pt-3 border-t border-slate-800 text-xs font-mono text-rose-400/50">pH 4.5 – 5.5</div>
+      </div>
+    </div>
+
+    <div class="mt-10 glass-cyan rounded-2xl p-8 reveal">
+      <div class="flex flex-col sm:flex-row items-start sm:items-center gap-5">
+        <div class="w-14 h-14 rounded-2xl flex items-center justify-center flex-shrink-0" style="background: rgba(34,211,238,0.1); border: 1px solid rgba(34,211,238,0.3)">
+          <i data-lucide="help-circle" class="w-7 h-7 text-cyan-400"></i>
+        </div>
+        <div>
+          <p class="text-xs text-cyan-400 uppercase tracking-widest font-bold mb-2">Problématique</p>
+          <p class="text-xl md:text-2xl font-bold text-white leading-snug">
+            Dans quelle mesure les molécules aromatiques présentes dans les parfums perturbent-elles l'équilibre du microbiote cutané ?
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════ CHIMIE ════════════ -->
+<section id="chimie" class="py-24 px-4" style="background: linear-gradient(180deg, transparent, rgba(15,23,42,0.5) 50%, transparent)">
+  <div class="max-w-7xl mx-auto">
+
+    <div class="text-center mb-16 reveal">
+      <div class="section-tag mb-4" style="color: #a855f7"><i data-lucide="atom" class="w-3 h-3"></i> Focus Chimique</div>
+      <h2 class="text-4xl md:text-5xl font-black">Les <span class="gradient-text">Molécules</span> du Parfum</h2>
+      <p class="text-slate-400 max-w-xl mx-auto mt-4 text-sm">Chaque parfum est une solution de molécules aromatiques dans un solvant principal : l'Éthanol (C₂H₅OH).</p>
+    </div>
+
+    <div class="grid lg:grid-cols-2 gap-10 items-center">
+
+      <div class="reveal-left">
+        <div class="glass rounded-3xl p-8">
+          <p class="text-center text-xs text-slate-600 uppercase tracking-widest mb-4 font-mono">Formule développée — Éthanol</p>
+
+          <div class="flex justify-center">
+            <svg width="340" height="180" viewBox="0 0 340 180" class="float">
+              <line class="bond-line" x1="80" y1="90" x2="160" y2="90" stroke="#22d3ee" stroke-width="2.5" style="animation-delay:0.3s"/>
+              <line class="bond-line" x1="160" y1="90" x2="240" y2="90" stroke="#22d3ee" stroke-width="2.5" style="animation-delay:0.5s"/>
+              <line class="bond-line" x1="240" y1="90" x2="290" y2="55" stroke="#a855f7" stroke-width="2.5" style="animation-delay:0.7s"/>
+              <line class="bond-line" x1="80" y1="90" x2="50" y2="55" stroke="#475569" stroke-width="1.5" style="animation-delay:0.35s"/>
+              <line class="bond-line" x1="80" y1="90" x2="50" y2="125" stroke="#475569" stroke-width="1.5" style="animation-delay:0.4s"/>
+              <line class="bond-line" x1="80" y1="90" x2="35" y2="90" stroke="#475569" stroke-width="1.5" style="animation-delay:0.45s"/>
+              <line class="bond-line" x1="160" y1="90" x2="155" y2="50" stroke="#475569" stroke-width="1.5" style="animation-delay:0.55s"/>
+              <line class="bond-line" x1="160" y1="90" x2="165" y2="130" stroke="#475569" stroke-width="1.5" style="animation-delay:0.6s"/>
+
+              <g class="atom-g" style="animation-delay:0.2s">
+                <circle cx="80" cy="90" r="24" fill="#0f172a" stroke="#22d3ee" stroke-width="1.5"/>
+                <text x="80" y="94" text-anchor="middle" fill="#22d3ee" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700">CH₃</text>
+              </g>
+              <g class="atom-g" style="animation-delay:0.4s">
+                <circle cx="160" cy="90" r="24" fill="#0f172a" stroke="#22d3ee" stroke-width="1.5"/>
+                <text x="160" y="94" text-anchor="middle" fill="#22d3ee" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700">CH₂</text>
+              </g>
+              <g class="atom-g" style="animation-delay:0.6s">
+                <circle cx="240" cy="90" r="22" fill="#0f172a" stroke="#a855f7" stroke-width="1.5"/>
+                <text x="240" y="95" text-anchor="middle" fill="#a855f7" font-family="JetBrains Mono, monospace" font-size="16" font-weight="700">O</text>
+              </g>
+              <g class="atom-g" style="animation-delay:0.8s">
+                <circle cx="290" cy="55" r="18" fill="#0f172a" stroke="#f43f5e" stroke-width="1.5"/>
+                <text x="290" y="60" text-anchor="middle" fill="#f43f5e" font-family="JetBrains Mono, monospace" font-size="15" font-weight="700">H</text>
+              </g>
+
+              <text x="170" y="168" text-anchor="middle" fill="#475569" font-family="Inter, sans-serif" font-size="11" letter-spacing="1">C₂H₅OH — Éthanol</text>
+            </svg>
+          </div>
+
+          <div class="mt-2 flex justify-center">
+            <div class="glass-cyan rounded-xl px-6 py-3 inline-flex items-center gap-1">
+              <span class="text-2xl font-black font-mono text-cyan-400">C</span>
+              <span class="text-lg font-bold text-cyan-400/60">₂</span>
+              <span class="text-2xl font-black font-mono text-white">H</span>
+              <span class="text-lg font-bold text-slate-500">₅</span>
+              <span class="text-2xl font-black font-mono text-violet-400">O</span>
+              <span class="text-2xl font-black font-mono text-rose-400">H</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="space-y-4 reveal">
+        <h3 class="text-2xl font-bold mb-6">L'Éthanol, <span class="text-cyan-400">solvant principal</span></h3>
+
+        <div class="glass card-hover rounded-xl p-5">
+          <div class="flex items-start gap-4">
+            <div class="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0" style="background: rgba(34,211,238,0.1)">
+              <i data-lucide="droplets" class="w-4 h-4 text-cyan-400"></i>
+            </div>
+            <div>
+              <h4 class="font-semibold text-white mb-1 text-sm">Solvant amphiphile</h4>
+              <p class="text-slate-400 text-xs leading-relaxed">Dissout les molécules aromatiques apolaires (terpènes) grâce à sa nature à la fois polaire et apolaire.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass card-hover rounded-xl p-5">
+          <div class="flex items-start gap-4">
+            <div class="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0" style="background: rgba(168,85,247,0.1)">
+              <i data-lucide="wind" class="w-4 h-4 text-violet-400"></i>
+            </div>
+            <div>
+              <h4 class="font-semibold text-white mb-1 text-sm">Action dénaturante</h4>
+              <p class="text-slate-400 text-xs leading-relaxed">Perturbe les protéines membranaires bactériennes par dénaturation. Efficacité maximale ~70 % v/v.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass card-hover rounded-xl p-5">
+          <div class="flex items-start gap-4">
+            <div class="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0" style="background: rgba(244,63,94,0.1)">
+              <i data-lucide="trending-down" class="w-4 h-4 text-rose-400"></i>
+            </div>
+            <div>
+              <h4 class="font-semibold text-white mb-1 text-sm">Effet dose-dépendant</h4>
+              <p class="text-slate-400 text-xs leading-relaxed">L'activité antimicrobienne diminue avec la dilution — principe fondateur de l'étude CMI.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-cyan rounded-xl p-5 mt-2">
+          <p class="text-xs text-cyan-400 uppercase tracking-widest font-bold mb-3">Substances analysées</p>
+          <div class="flex flex-wrap gap-2">
+            <span class="glass rounded-full px-3 py-1 text-xs text-violet-300" style="border-color: rgba(168,85,247,0.25)">🌿 Linalol</span>
+            <span class="glass rounded-full px-3 py-1 text-xs text-yellow-300" style="border-color: rgba(234,179,8,0.25)">🍋 Limonène</span>
+            <span class="glass rounded-full px-3 py-1 text-xs text-cyan-300" style="border-color: rgba(34,211,238,0.25)">⚗️ Éthanol</span>
+            <span class="glass rounded-full px-3 py-1 text-xs text-rose-300" style="border-color: rgba(244,63,94,0.25)">🌹 Rm</span>
+            <span class="glass rounded-full px-3 py-1 text-xs text-amber-300" style="border-color: rgba(245,158,11,0.25)">🌺 Martinique</span>
+            <span class="glass rounded-full px-3 py-1 text-xs text-blue-300" style="border-color: rgba(96,165,250,0.25)">💧 Eau de beauté</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════ CMI DASHBOARD ════════════ -->
+<section id="cmi" class="py-24 px-4">
+  <div class="max-w-7xl mx-auto">
+
+    <div class="text-center mb-16 reveal">
+      <div class="section-tag mb-4" style="color: #f43f5e"><i data-lucide="bar-chart-3" class="w-3 h-3"></i> Résultats expérimentaux</div>
+      <h2 class="text-4xl md:text-5xl font-black">Dashboard <span class="gradient-text">CMI</span></h2>
+      <p class="text-slate-400 max-w-2xl mx-auto mt-4 text-sm leading-relaxed">
+        Concentration Minimale Inhibitrice — analyse comparative sur
+        <em class="sci text-cyan-300">S. epidermidis</em> et
+        <em class="sci text-violet-400">P. aeruginosa</em>
+      </p>
+    </div>
+
+    <div class="flex flex-wrap justify-center gap-6 mb-10 reveal">
+      <div class="flex items-center gap-2">
+        <span class="inline-block w-4 h-4 rounded badge-I border"></span>
+        <span class="text-sm text-slate-300">Inhibition totale</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="inline-block w-4 h-4 rounded badge-F border"></span>
+        <span class="text-sm text-slate-300">Inhibition faible</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="inline-block w-4 h-4 rounded badge-P border"></span>
+        <span class="text-sm text-slate-300">Pas d'inhibition / croissance</span>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap justify-center gap-2 mb-8 reveal" id="tabs"></div>
+
+    <div id="cmi-table" class="glass rounded-2xl p-6 mb-6 reveal"></div>
+
+    <div class="grid md:grid-cols-2 gap-6">
+      <div class="glass rounded-2xl p-6 reveal">
+        <h3 class="text-sm font-bold text-white mb-1 flex items-center gap-2">
+          <i data-lucide="bar-chart-2" class="w-4 h-4 text-cyan-400"></i>
+          Score d'efficacité global
+        </h3>
+        <p class="text-xs text-slate-500 mb-5">Pondération : Inhibition = 3 pts · Faible = 1 pt · Pas = 0 pt (max 12 pts)</p>
+        <div style="height: 280px; position: relative;">
+          <canvas id="chartBar"></canvas>
+        </div>
+      </div>
+      <div class="glass rounded-2xl p-6 reveal" style="transition-delay: 0.1s">
+        <h3 class="text-sm font-bold text-white mb-1 flex items-center gap-2">
+          <i data-lucide="radar" class="w-4 h-4 text-violet-400"></i>
+          Profil antimicrobien — Radar
+        </h3>
+        <p class="text-xs text-slate-500 mb-5">Vue comparative sur les 6 substances</p>
+        <div style="height: 280px; position: relative;">
+          <canvas id="chartRadar"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════ CONCLUSION ════════════ -->
+<section id="conclusion" class="py-24 px-4">
+  <div class="max-w-7xl mx-auto">
+
+    <div class="text-center mb-16 reveal">
+      <div class="section-tag mb-4" style="color: #10b981"><i data-lucide="check-circle" class="w-3 h-3"></i> Synthèse</div>
+      <h2 class="text-4xl md:text-5xl font-black"><span class="gradient-text">Conclusions</span></h2>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-5 mb-10">
+      <div class="glass card-hover rounded-2xl p-6 reveal" style="border-color: rgba(34,211,238,0.15); transition-delay: 0.05s">
+        <div class="w-11 h-11 rounded-xl flex items-center justify-center mb-5" style="background: rgba(34,211,238,0.1); border: 1px solid rgba(34,211,238,0.25)">
+          <i data-lucide="trending-down" class="w-5 h-5 text-cyan-400"></i>
+        </div>
+        <h3 class="font-bold text-white mb-3">Efficacité dose-dépendante</h3>
+        <p class="text-slate-400 text-sm leading-relaxed">L'inhibition bactérienne diminue systématiquement avec la dilution. À 10³, aucune substance ne maintient une inhibition totale.</p>
+      </div>
+
+      <div class="glass card-hover rounded-2xl p-6 reveal" style="border-color: rgba(168,85,247,0.15); transition-delay: 0.1s">
+        <div class="w-11 h-11 rounded-xl flex items-center justify-center mb-5" style="background: rgba(168,85,247,0.1); border: 1px solid rgba(168,85,247,0.25)">
+          <i data-lucide="flask-conical" class="w-5 h-5 text-violet-400"></i>
+        </div>
+        <h3 class="font-bold text-white mb-3">Sélectivité moléculaire</h3>
+        <p class="text-slate-400 text-sm leading-relaxed">Le <strong class="text-white">Rm</strong> est le plus persistant sur <em class="sci">S. epidermidis</em> (faible jusqu'à 10³). Le <strong class="text-white">Limonène</strong> est inactif sur cette souche.</p>
+      </div>
+
+      <div class="glass card-hover rounded-2xl p-6 reveal" style="border-color: rgba(244,63,94,0.15); transition-delay: 0.15s">
+        <div class="w-11 h-11 rounded-xl flex items-center justify-center mb-5" style="background: rgba(244,63,94,0.1); border: 1px solid rgba(244,63,94,0.25)">
+          <i data-lucide="alert-triangle" class="w-5 h-5 text-rose-400"></i>
+        </div>
+        <h3 class="font-bold text-white mb-3">Impact sur la flore cutanée</h3>
+        <p class="text-slate-400 text-sm leading-relaxed">L'application répétée de parfum peut inhiber <em class="sci">S. epidermidis</em>, bactérie commensale protectrice clé du microbiome cutané.</p>
+      </div>
+    </div>
+
+    <div class="glass-cyan rounded-3xl p-10 text-center reveal">
+      <i data-lucide="leaf" class="w-12 h-12 text-emerald-400 mx-auto mb-5"></i>
+      <h3 class="text-2xl md:text-3xl font-bold text-white mb-4">Vers une Cosmétique Respectueuse du Microbiome</h3>
+      <p class="text-slate-400 max-w-3xl mx-auto text-sm leading-relaxed">
+        Nos résultats montrent que les parfums, même dilués, exercent une activité antimicrobienne sur le microbiote cutané.
+        Une application quotidienne intensive pourrait déséquilibrer la flore cutanée et affaiblir la barrière naturelle de la peau.
+        Le développement de formulations <em>« microbiome-friendly »</em> représente un enjeu majeur de la cosmétique durable.
+      </p>
+      <div class="flex flex-wrap justify-center gap-3 mt-8">
+        <span class="glass rounded-full px-4 py-2 text-sm text-emerald-300" style="border-color: rgba(16,185,129,0.25)">🧫 Microbiome-friendly</span>
+        <span class="glass rounded-full px-4 py-2 text-sm text-cyan-300" style="border-color: rgba(34,211,238,0.25)">🔬 Evidence-based</span>
+        <span class="glass rounded-full px-4 py-2 text-sm text-violet-300" style="border-color: rgba(168,85,247,0.25)">🌱 Cosmétique durable</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════ FOOTER ════════════ -->
+<footer class="py-8 px-4" style="border-top: 1px solid rgba(255,255,255,0.05)">
+  <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-3">
+    <div class="flex items-center gap-2">
+      <div class="w-5 h-5 rounded flex items-center justify-center" style="background: linear-gradient(135deg,#22d3ee,#a855f7)">
+        <i data-lucide="flask-conical" class="w-3 h-3 text-white"></i>
+      </div>
+      <span class="text-slate-500 text-xs">Projet Technologique STL · Terminale · 2024</span>
+    </div>
+    <span class="text-slate-600 text-xs">Manon · Enzo · Sofiane</span>
+    <span class="text-slate-700 text-xs font-mono">L'impact du Parfum sur le Microbiote Cutané</span>
+  </div>
+</footer>
+
+<script>
+// ═══════════════════════════════════════════════
+// DONNÉES CMI
+// ═══════════════════════════════════════════════
+const DATA = {
+  'Linalol':       { emoji: '🌿', sepi: ['I','I','P','P'], paeru: ['I','F','P','P'] },
+  'Limonène':      { emoji: '🍋', sepi: ['P','P','P','P'], paeru: ['F','P','P','P'] },
+  'Éthanol':       { emoji: '⚗️', sepi: ['I','F','F','P'], paeru: ['I','F','P','P'] },
+  'Rm':            { emoji: '🌹', sepi: ['I','F','F','F'], paeru: ['I','P','P','P'] },
+  'Martinique':    { emoji: '🌺', sepi: ['I','F','P','P'], paeru: ['I','P','P','P'] },
+  'Eau de beauté': { emoji: '💧', sepi: ['I','F','P','P'], paeru: ['I','P','P','P'] }
+};
+
+const DILS = ['10⁰','10¹','10²','10³'];
+const BADGE = {
+  I: { cls: 'badge-I', txt: 'Inhibition' },
+  F: { cls: 'badge-F', txt: 'Faible' },
+  P: { cls: 'badge-P', txt: 'Pas' }
+};
+
+const score = arr => arr.reduce((s,v) => s + (v==='I'?3:v==='F'?1:0), 0);
+
+// ═══════════════════════════════════════════════
+// TABS
+// ═══════════════════════════════════════════════
+let active = 'Linalol';
+
+function renderTabs() {
+  const c = document.getElementById('tabs');
+  c.innerHTML = '';
+  Object.keys(DATA).forEach(k => {
+    const b = document.createElement('button');
+    b.className = 'tab-btn rounded-xl px-4 py-2 text-sm font-medium' + (k===active ? ' active' : '');
+    b.innerHTML = DATA[k].emoji + ' ' + k;
+    b.addEventListener('click', () => { active = k; renderTabs(); renderTable(k); });
+    c.appendChild(b);
+  });
+}
+
+// ═══════════════════════════════════════════════
+// TABLE
+// ═══════════════════════════════════════════════
+function renderTable(key) {
+  const d = DATA[key];
+  const sc_s = score(d.sepi), sc_p = score(d.paeru);
+
+  const badgeHtml = v => {
+    const b = BADGE[v];
+    return `<span class="${b.cls} hm-cell inline-block px-3 py-1.5 rounded-lg text-xs font-semibold">${b.txt}</span>`;
+  };
+
+  document.getElementById('cmi-table').innerHTML = `
+    <div class="flex flex-wrap items-center gap-4 mb-6">
+      <span class="text-4xl">${d.emoji}</span>
+      <div>
+        <h3 class="text-xl font-bold text-white">${key}</h3>
+        <p class="text-slate-500 text-xs">CMI · 4 dilutions × 2 souches bactériennes</p>
+      </div>
+      <div class="ml-auto flex gap-3">
+        <div class="text-center glass-cyan rounded-xl px-4 py-2">
+          <div class="text-lg font-black text-cyan-400">${sc_s}/12</div>
+          <div class="text-xs text-slate-500"><em class="sci">S. epidermidis</em></div>
+        </div>
+        <div class="text-center glass rounded-xl px-4 py-2" style="border-color:rgba(168,85,247,0.25)">
+          <div class="text-lg font-black text-violet-400">${sc_p}/12</div>
+          <div class="text-xs text-slate-500"><em class="sci">P. aeruginosa</em></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full border-collapse">
+        <thead>
+          <tr style="border-bottom: 1px solid rgba(255,255,255,0.06)">
+            <th class="text-left py-3 px-4 text-xs text-slate-500 font-medium uppercase tracking-wider">Souche</th>
+            ${DILS.map(dil => `<th class="text-center py-3 px-4 text-xs text-slate-500 font-medium uppercase tracking-wider font-mono">${dil}</th>`).join('')}
+            <th class="text-center py-3 px-4 text-xs text-slate-500 font-medium uppercase tracking-wider">Score</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="border-bottom: 1px solid rgba(255,255,255,0.04)">
+            <td class="py-4 px-4">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-cyan-400 flex-shrink-0"></span>
+                <span class="text-sm text-white font-medium"><em class="sci">S. epidermidis</em></span>
+              </div>
+            </td>
+            ${d.sepi.map(v => `<td class="py-4 px-4 text-center">${badgeHtml(v)}</td>`).join('')}
+            <td class="py-4 px-4 text-center"><span class="text-cyan-400 font-black font-mono text-sm">${sc_s}/12</span></td>
+          </tr>
+          <tr>
+            <td class="py-4 px-4">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-violet-400 flex-shrink-0"></span>
+                <span class="text-sm text-white font-medium"><em class="sci">P. aeruginosa</em></span>
+              </div>
+            </td>
+            ${d.paeru.map(v => `<td class="py-4 px-4 text-center">${badgeHtml(v)}</td>`).join('')}
+            <td class="py-4 px-4 text-center"><span class="text-violet-400 font-black font-mono text-sm">${sc_p}/12</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+// ═══════════════════════════════════════════════
+// CHARTS
+// ═══════════════════════════════════════════════
+function initCharts() {
+  const labels = Object.keys(DATA);
+  const sepiScores = labels.map(k => score(DATA[k].sepi));
+  const paeruScores = labels.map(k => score(DATA[k].paeru));
+
+  const commonTooltip = {
+    backgroundColor: 'rgba(15,23,42,0.95)',
+    borderColor: 'rgba(34,211,238,0.25)',
+    borderWidth: 1,
+    titleColor: '#e2e8f0',
+    bodyColor: '#94a3b8',
+    padding: 10
+  };
+
+  new Chart(document.getElementById('chartBar').getContext('2d'), {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        {
+          label: 'S. epidermidis',
+          data: sepiScores,
+          backgroundColor: 'rgba(34,211,238,0.2)',
+          borderColor: '#22d3ee',
+          borderWidth: 2,
+          borderRadius: 8,
+          borderSkipped: false
+        },
+        {
+          label: 'P. aeruginosa',
+          data: paeruScores,
+          backgroundColor: 'rgba(168,85,247,0.2)',
+          borderColor: '#a855f7',
+          borderWidth: 2,
+          borderRadius: 8,
+          borderSkipped: false
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { labels: { color: '#94a3b8', usePointStyle: true, pointStyle: 'circle', font: { size: 11 } } },
+        tooltip: { ...commonTooltip, callbacks: { label: ctx => ' ' + ctx.dataset.label + ': ' + ctx.raw + ' / 12 pts' } }
+      },
+      scales: {
+        x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#64748b', font: { size: 11 } } },
+        y: { max: 12, grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#64748b', font: { size: 11 }, stepSize: 3, callback: v => v + ' pts' } }
+      }
+    }
+  });
+
+  new Chart(document.getElementById('chartRadar').getContext('2d'), {
+    type: 'radar',
+    data: {
+      labels,
+      datasets: [
+        {
+          label: 'S. epidermidis',
+          data: sepiScores,
+          backgroundColor: 'rgba(34,211,238,0.12)',
+          borderColor: '#22d3ee',
+          borderWidth: 2,
+          pointBackgroundColor: '#22d3ee',
+          pointRadius: 4
+        },
+        {
+          label: 'P. aeruginosa',
+          data: paeruScores,
+          backgroundColor: 'rgba(168,85,247,0.12)',
+          borderColor: '#a855f7',
+          borderWidth: 2,
+          pointBackgroundColor: '#a855f7',
+          pointRadius: 4
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { labels: { color: '#94a3b8', usePointStyle: true, pointStyle: 'circle', font: { size: 11 } } },
+        tooltip: commonTooltip
+      },
+      scales: {
+        r: {
+          min: 0, max: 12,
+          backgroundColor: 'rgba(255,255,255,0.01)',
+          grid: { color: 'rgba(255,255,255,0.06)' },
+          angleLines: { color: 'rgba(255,255,255,0.06)' },
+          ticks: { color: '#475569', backdropColor: 'transparent', font: { size: 9 }, stepSize: 3 },
+          pointLabels: { color: '#94a3b8', font: { size: 11 } }
+        }
+      }
+    }
+  });
+}
+
+// ═══════════════════════════════════════════════
+// PARTICLES
+// ═══════════════════════════════════════════════
+function initParticles() {
+  const canvas = document.getElementById('particles');
+  const ctx = canvas.getContext('2d');
+  let W = canvas.width = window.innerWidth;
+  let H = canvas.height = window.innerHeight;
+
+  const pts = Array.from({ length: 55 }, () => ({
+    x: Math.random() * W, y: Math.random() * H,
+    r: Math.random() * 1.2 + 0.3,
+    dx: (Math.random() - 0.5) * 0.35,
+    dy: (Math.random() - 0.5) * 0.35,
+    a: Math.random() * 0.35 + 0.05,
+    c: Math.random() > 0.5 ? '34,211,238' : '168,85,247'
+  }));
+
+  (function tick() {
+    ctx.clearRect(0, 0, W, H);
+    pts.forEach(p => {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(${p.c},${p.a})`;
+      ctx.fill();
+      p.x += p.dx; p.y += p.dy;
+      if (p.x < 0 || p.x > W) p.dx *= -1;
+      if (p.y < 0 || p.y > H) p.dy *= -1;
+    });
+    requestAnimationFrame(tick);
+  })();
+
+  window.addEventListener('resize', () => {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  });
+}
+
+// ═══════════════════════════════════════════════
+// SCROLL REVEAL
+// ═══════════════════════════════════════════════
+function initReveal() {
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('show'); });
+  }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+  document.querySelectorAll('.reveal, .reveal-left').forEach(el => obs.observe(el));
+}
+
+// ═══════════════════════════════════════════════
+// NAVBAR SCROLL
+// ═══════════════════════════════════════════════
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 60);
+});
+
+// ═══════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  lucide.createIcons();
+  initParticles();
+  initReveal();
+  renderTabs();
+  renderTable('Linalol');
+  initCharts();
+});
+</script>
+
+</body>
+</html>
