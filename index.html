@@ -154,6 +154,145 @@ body { background: #0f172a; color: #f1f5f9; font-family: 'Inter', system-ui, san
 }
 
 em.sci { font-style: italic; font-weight: 500; }
+
+/* ═══ Photo cards & Lightbox ═══ */
+.photo-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(34,211,238,0.15);
+  cursor: zoom-in;
+  transition: transform 0.35s ease, border-color 0.3s ease, box-shadow 0.35s ease;
+}
+.photo-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(34,211,238,0.45);
+  box-shadow: 0 14px 48px rgba(34,211,238,0.18), 0 0 0 1px rgba(34,211,238,0.1) inset;
+}
+.photo-card .ph-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4/3;
+  overflow: hidden;
+  background: linear-gradient(135deg, rgba(34,211,238,0.05), rgba(168,85,247,0.05));
+}
+.photo-card .ph-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s ease, filter 0.3s ease;
+  filter: saturate(1.05) contrast(1.02);
+}
+.photo-card:hover .ph-wrap img { transform: scale(1.04); }
+.photo-card .ph-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(15,23,42,0.0) 55%, rgba(15,23,42,0.75) 100%);
+  pointer-events: none;
+}
+.photo-card .ph-scan {
+  position: absolute; left: 0; right: 0; top: 50%; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(34,211,238,0.4), transparent);
+  opacity: 0;
+  transition: opacity 0.3s, top 2s ease-in-out;
+  pointer-events: none;
+}
+.photo-card:hover .ph-scan { opacity: 1; top: 100%; }
+.photo-card .ph-badge {
+  position: absolute; top: 10px; left: 10px;
+  font-size: 10px; font-family: 'JetBrains Mono', monospace;
+  padding: 4px 8px; border-radius: 6px;
+  background: rgba(15,23,42,0.75);
+  border: 1px solid rgba(34,211,238,0.35);
+  color: #22d3ee;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  backdrop-filter: blur(8px);
+}
+.photo-card .ph-zoom {
+  position: absolute; top: 10px; right: 10px;
+  width: 28px; height: 28px; border-radius: 8px;
+  background: rgba(15,23,42,0.75);
+  border: 1px solid rgba(255,255,255,0.15);
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; transition: opacity 0.3s;
+  backdrop-filter: blur(8px);
+}
+.photo-card:hover .ph-zoom { opacity: 1; }
+.photo-card .ph-caption {
+  padding: 14px 16px;
+  border-top: 1px solid rgba(255,255,255,0.05);
+}
+
+/* Placeholder when image missing */
+.photo-card .ph-wrap.missing { display: flex; align-items: center; justify-content: center; }
+.photo-card .ph-wrap.missing img { display: none; }
+.photo-card .ph-placeholder {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 20px;
+  color: #64748b;
+  font-size: 11px;
+  font-family: 'JetBrains Mono', monospace;
+  letter-spacing: 0.05em;
+  gap: 8px;
+}
+.photo-card .ph-wrap.missing .ph-placeholder { display: flex; }
+.photo-card .ph-placeholder .ph-icon {
+  width: 48px; height: 48px; border-radius: 12px;
+  background: rgba(34,211,238,0.08);
+  border: 1px dashed rgba(34,211,238,0.3);
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* Lightbox */
+.lightbox {
+  position: fixed; inset: 0; z-index: 200;
+  background: rgba(5,8,18,0.92);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  display: none;
+  align-items: center; justify-content: center;
+  padding: 4vh 4vw;
+  cursor: zoom-out;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.lightbox.open { display: flex; opacity: 1; }
+.lightbox-inner {
+  max-width: 1200px;
+  width: 100%;
+  display: flex; flex-direction: column; align-items: center;
+  gap: 14px;
+  cursor: auto;
+}
+.lightbox img {
+  max-width: 100%;
+  max-height: 78vh;
+  border-radius: 1rem;
+  box-shadow: 0 40px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(34,211,238,0.25);
+  animation: popIn 0.35s ease;
+}
+.lightbox-caption {
+  text-align: center;
+  color: #e2e8f0;
+  font-size: 14px;
+  max-width: 600px;
+}
+.lightbox-caption .lb-title { font-weight: 700; color: #22d3ee; margin-bottom: 4px; }
+.lightbox-close {
+  position: absolute; top: 20px; right: 20px;
+  width: 40px; height: 40px; border-radius: 12px;
+  background: rgba(15,23,42,0.75);
+  border: 1px solid rgba(255,255,255,0.1);
+  color: #e2e8f0;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.lightbox-close:hover { background: rgba(244,63,94,0.15); border-color: rgba(244,63,94,0.5); color: #fda4af; }
 </style>
 </head>
 <body class="grid-bg">
@@ -173,7 +312,9 @@ em.sci { font-style: italic; font-weight: 500; }
       <a href="#bacteries" class="px-2 py-1.5 text-xs text-slate-400 hover:text-cyan-400 transition-colors rounded-lg hover:bg-cyan-400/5 whitespace-nowrap">Bactéries</a>
       <a href="#chimie" class="px-2 py-1.5 text-xs text-slate-400 hover:text-cyan-400 transition-colors rounded-lg hover:bg-cyan-400/5 whitespace-nowrap">Parfum</a>
       <a href="#methodo" class="px-2 py-1.5 text-xs text-slate-400 hover:text-cyan-400 transition-colors rounded-lg hover:bg-cyan-400/5 whitespace-nowrap">Méthodo</a>
+      <a href="#ccm" class="px-2 py-1.5 text-xs text-slate-400 hover:text-cyan-400 transition-colors rounded-lg hover:bg-cyan-400/5 whitespace-nowrap">CCM</a>
       <a href="#cmi" class="px-2 py-1.5 text-xs text-slate-400 hover:text-cyan-400 transition-colors rounded-lg hover:bg-cyan-400/5 whitespace-nowrap">Résultats</a>
+      <a href="#manips" class="px-2 py-1.5 text-xs text-slate-400 hover:text-cyan-400 transition-colors rounded-lg hover:bg-cyan-400/5 whitespace-nowrap">Photos</a>
       <a href="#timeline" class="px-2 py-1.5 text-xs text-slate-400 hover:text-cyan-400 transition-colors rounded-lg hover:bg-cyan-400/5 whitespace-nowrap">Projet</a>
       <a href="#conclusion" class="px-2 py-1.5 text-xs text-slate-400 hover:text-cyan-400 transition-colors rounded-lg hover:bg-cyan-400/5 whitespace-nowrap">Conclusion</a>
     </div>
@@ -271,7 +412,7 @@ em.sci { font-style: italic; font-weight: 500; }
         <div class="w-11 h-11 rounded-xl flex items-center justify-center mb-5" style="background: rgba(168,85,247,0.1); border: 1px solid rgba(168,85,247,0.2)">
           <i data-lucide="shield" class="w-5 h-5 text-violet-400"></i>
         </div>
-        <div class="text-2xl font-black text-violet-400 mb-1">Immune</div>
+        <div class="text-2xl font-black text-violet-400 mb-1">Immunité</div>
         <h3 class="font-bold text-white mb-2">Régulation Immunitaire</h3>
         <p class="text-slate-400 text-xs leading-relaxed">Le microbiote entraîne et régule le système immunitaire cutané, permettant de distinguer les pathogènes des commensaux.</p>
         <div class="mt-4 pt-3 border-t border-slate-800 text-xs font-mono text-violet-400/50">Homéostasie</div>
@@ -281,7 +422,7 @@ em.sci { font-style: italic; font-weight: 500; }
         <div class="w-11 h-11 rounded-xl flex items-center justify-center mb-5" style="background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.2)">
           <i data-lucide="zap" class="w-5 h-5 text-emerald-400"></i>
         </div>
-        <div class="text-2xl font-black text-emerald-400 mb-1">Repair</div>
+        <div class="text-2xl font-black text-emerald-400 mb-1">Réparation</div>
         <h3 class="font-bold text-white mb-2">Auto-Réparation</h3>
         <p class="text-slate-400 text-xs leading-relaxed">Les micro-organismes bénéfiques favorisent la cicatrisation et le renouvellement cellulaire de l'épiderme.</p>
         <div class="mt-4 pt-3 border-t border-slate-800 text-xs font-mono text-emerald-400/50">Régénération</div>
@@ -422,7 +563,7 @@ em.sci { font-style: italic; font-weight: 500; }
       <div class="glass card-hover rounded-2xl p-5" style="border-color: rgba(168,85,247,0.2)">
         <div class="text-xs text-violet-400 uppercase tracking-widest font-bold mb-2">~ 15–30 %</div>
         <h4 class="font-bold text-white mb-1 text-sm">Molécules parfumantes</h4>
-        <p class="text-slate-500 text-xs leading-relaxed">Terpènes (linalool, limonene), aldéhydes, esters.</p>
+        <p class="text-slate-500 text-xs leading-relaxed">Linalool, limonène, aldéhydes, esters — responsables de l'odeur.</p>
       </div>
       <div class="glass card-hover rounded-2xl p-5" style="border-color: rgba(244,63,94,0.2)">
         <div class="text-xs text-rose-400 uppercase tracking-widest font-bold mb-2">~ 5–10 %</div>
@@ -541,6 +682,25 @@ em.sci { font-style: italic; font-weight: 500; }
         </div>
       </div>
     </div>
+
+    <!-- Photo stocks chimiques -->
+    <figure class="photo-card reveal mt-10 max-w-3xl mx-auto" data-lightbox data-title="Stocks chimiques" data-caption="Flacons de Linalool, Limonène et Éthanol absolu 99.8 % utilisés dans nos manipulations">
+      <div class="ph-wrap" style="aspect-ratio: 16/10;">
+        <span class="ph-badge">Photo · Labo</span>
+        <div class="ph-zoom"><i data-lucide="maximize-2" class="w-3 h-3 text-cyan-400"></i></div>
+        <img src="images/manip-03-stocks-chimiques.jpg" alt="Flacons de Linalool, Limonène et Éthanol" onerror="this.parentElement.classList.add('missing')">
+        <div class="ph-placeholder">
+          <div class="ph-icon"><i data-lucide="image-off" class="w-5 h-5 text-cyan-400/60"></i></div>
+          <span>images/manip-03-stocks-chimiques.jpg</span>
+        </div>
+        <div class="ph-overlay"></div>
+        <div class="ph-scan"></div>
+      </div>
+      <div class="ph-caption">
+        <p class="text-sm font-semibold text-white">Nos réactifs purs</p>
+        <p class="text-xs text-slate-500 mt-0.5">Linalool (Lina.l C₁₀H₁₈O) · Limonène · Éthanol absolu 99.8 %</p>
+      </div>
+    </figure>
   </div>
 </section>
 
@@ -614,6 +774,21 @@ em.sci { font-style: italic; font-weight: 500; }
             </div>
           </div>
         </div>
+
+        <!-- Photo antibiogramme -->
+        <figure class="photo-card mt-6" data-lightbox data-title="Antibiogramme — nos géloses" data-caption="6 boîtes Petri ensemencées avec disques imbibés, avant incubation 24h à 37°C">
+          <div class="ph-wrap" style="aspect-ratio: 4/3;">
+            <span class="ph-badge">Notre manip</span>
+            <div class="ph-zoom"><i data-lucide="maximize-2" class="w-3 h-3 text-cyan-400"></i></div>
+            <img src="images/manip-04-antibiogramme.jpg" alt="Antibiogramme - 6 géloses" onerror="this.parentElement.classList.add('missing')">
+            <div class="ph-placeholder">
+              <div class="ph-icon"><i data-lucide="image-off" class="w-5 h-5 text-cyan-400/60"></i></div>
+              <span>images/manip-04-antibiogramme.jpg</span>
+            </div>
+            <div class="ph-overlay"></div>
+            <div class="ph-scan"></div>
+          </div>
+        </figure>
       </div>
 
       <!-- CMI -->
@@ -671,6 +846,21 @@ em.sci { font-style: italic; font-weight: 500; }
             </div>
           </div>
         </div>
+
+        <!-- Photo CMI -->
+        <figure class="photo-card mt-6" data-lightbox data-title="CMI — préparation sous hotte" data-caption="Portoir de tubes de dilutions en série sous hotte à flux laminaire — conditions stériles">
+          <div class="ph-wrap" style="aspect-ratio: 4/3;">
+            <span class="ph-badge" style="border-color: rgba(168,85,247,0.35); color: #a855f7">Notre manip</span>
+            <div class="ph-zoom"><i data-lucide="maximize-2" class="w-3 h-3 text-violet-400"></i></div>
+            <img src="images/manip-01-hotte.jpg" alt="Préparation CMI sous hotte" onerror="this.parentElement.classList.add('missing')">
+            <div class="ph-placeholder">
+              <div class="ph-icon"><i data-lucide="image-off" class="w-5 h-5 text-violet-400/60"></i></div>
+              <span>images/manip-01-hotte.jpg</span>
+            </div>
+            <div class="ph-overlay"></div>
+            <div class="ph-scan"></div>
+          </div>
+        </figure>
       </div>
     </div>
 
@@ -692,6 +882,241 @@ em.sci { font-style: italic; font-weight: 500; }
         <div class="glass rounded-xl p-4" style="border-color: rgba(244,63,94,0.25)">
           <p class="text-xs text-rose-300 font-semibold mb-1"><em class="sci">C. acnes</em> ⚠️</p>
           <p class="text-xs text-slate-500"><strong class="text-rose-300">Anaérobiose stricte</strong> · 37 °C · jarre GasPak</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════ CCM (CHROMATOGRAPHIE) ════════════ -->
+<section id="ccm" class="py-24 px-4" style="background: linear-gradient(180deg, transparent, rgba(249,115,22,0.04) 50%, transparent)">
+  <div class="max-w-7xl mx-auto">
+
+    <div class="text-center mb-16 reveal">
+      <div class="section-tag mb-4" style="color: #f97316"><i data-lucide="test-tubes" class="w-3 h-3"></i> Démarche complémentaire</div>
+      <h2 class="text-4xl md:text-5xl font-black">Chromatographie sur <span class="gradient-text">Couche Mince</span></h2>
+      <p class="text-slate-400 max-w-2xl mx-auto mt-4 text-sm leading-relaxed">
+        Une expérience qui a nourri notre réflexion scientifique — <span class="text-orange-300">l'échec méthodologique comme levier d'apprentissage</span>.
+      </p>
+    </div>
+
+    <!-- Objectif -->
+    <div class="glass-cyan rounded-2xl p-6 mb-10 reveal">
+      <div class="flex flex-col sm:flex-row items-start sm:items-center gap-5">
+        <div class="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0" style="background: rgba(34,211,238,0.12); border: 1px solid rgba(34,211,238,0.3)">
+          <i data-lucide="target" class="w-6 h-6 text-cyan-400"></i>
+        </div>
+        <div>
+          <p class="text-xs text-cyan-400 uppercase tracking-widest font-bold mb-2">Objectif</p>
+          <p class="text-white text-base md:text-lg leading-relaxed">Séparer et visualiser les différents composants du parfum sur une plaque chromatographique.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid lg:grid-cols-2 gap-6 mb-10">
+
+      <!-- Protocole CCM -->
+      <div class="glass rounded-2xl p-7 reveal" style="border-color: rgba(34,211,238,0.15)">
+        <div class="flex items-center gap-3 mb-6">
+          <div class="w-12 h-12 rounded-xl flex items-center justify-center" style="background: rgba(34,211,238,0.12); border: 1px solid rgba(34,211,238,0.3)">
+            <i data-lucide="clipboard-list" class="w-6 h-6 text-cyan-400"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-white text-lg">Protocole</h3>
+            <p class="text-xs text-slate-500">4 étapes clés</p>
+          </div>
+        </div>
+
+        <div class="space-y-0 relative">
+          <div class="absolute left-[15px] top-2 bottom-2 w-px bg-gradient-to-b from-cyan-400/40 via-cyan-400/20 to-transparent"></div>
+
+          <div class="flex gap-4 pb-4 relative">
+            <div class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 z-10" style="background: rgba(34,211,238,0.15); border: 1px solid #22d3ee">
+              <span class="text-xs font-bold text-cyan-400">1</span>
+            </div>
+            <div class="flex-1">
+              <p class="text-sm font-semibold text-white">Dépôt des échantillons</p>
+              <p class="text-xs text-slate-500 mt-1">Micro-capillaire → dépôt de chaque composant du parfum sur la ligne de base de la plaque CCM (silice).</p>
+            </div>
+          </div>
+
+          <div class="flex gap-4 pb-4 relative">
+            <div class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 z-10" style="background: rgba(34,211,238,0.15); border: 1px solid #22d3ee">
+              <span class="text-xs font-bold text-cyan-400">2</span>
+            </div>
+            <div class="flex-1">
+              <p class="text-sm font-semibold text-white">Élution dans la cuve</p>
+              <p class="text-xs text-slate-500 mt-1">Immersion dans une cuve saturée en solvant. Migration par capillarité des composés selon leur polarité.</p>
+            </div>
+          </div>
+
+          <div class="flex gap-4 pb-4 relative">
+            <div class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 z-10" style="background: rgba(34,211,238,0.15); border: 1px solid #22d3ee">
+              <span class="text-xs font-bold text-cyan-400">3</span>
+            </div>
+            <div class="flex-1">
+              <p class="text-sm font-semibold text-white">Révélation sous UV</p>
+              <p class="text-xs text-slate-500 mt-1">Observation sous lampe UV 254 nm pour visualiser les composés fluorescents.</p>
+            </div>
+          </div>
+
+          <div class="flex gap-4 relative">
+            <div class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 z-10" style="background: rgba(34,211,238,0.15); border: 1px solid #22d3ee">
+              <span class="text-xs font-bold text-cyan-400">4</span>
+            </div>
+            <div class="flex-1">
+              <p class="text-sm font-semibold text-white">Révélation au permanganate</p>
+              <p class="text-xs text-slate-500 mt-1">Trempage dans une solution de <span class="font-mono text-cyan-300">KMnO₄</span> puis chauffage — oxydant universel pour les composés organiques.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Résultats observés -->
+      <div class="glass rounded-2xl p-7 reveal" style="border-color: rgba(244,63,94,0.2); transition-delay: 0.1s">
+        <div class="flex items-center gap-3 mb-6">
+          <div class="w-12 h-12 rounded-xl flex items-center justify-center" style="background: rgba(244,63,94,0.12); border: 1px solid rgba(244,63,94,0.3)">
+            <i data-lucide="alert-octagon" class="w-6 h-6 text-rose-400"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-white text-lg">Résultats observés</h3>
+            <p class="text-xs text-slate-500">Un enchaînement d'imprévus</p>
+          </div>
+        </div>
+
+        <ul class="space-y-3">
+          <li class="flex items-start gap-3 glass rounded-xl p-3">
+            <span class="text-lg flex-shrink-0">👁️</span>
+            <div>
+              <p class="text-sm font-semibold text-white">Aucun spot visible à l'œil nu</p>
+              <p class="text-xs text-slate-500 mt-0.5">Après élution, la plaque apparaissait homogène, sans taches caractéristiques.</p>
+            </div>
+          </li>
+          <li class="flex items-start gap-3 glass rounded-xl p-3">
+            <span class="text-lg flex-shrink-0">💡</span>
+            <div>
+              <p class="text-sm font-semibold text-white">UV : aucun résultat exploitable</p>
+              <p class="text-xs text-slate-500 mt-0.5">Les composants testés ne présentaient pas de fluorescence détectable à 254 nm.</p>
+            </div>
+          </li>
+          <li class="flex items-start gap-3 glass rounded-xl p-3">
+            <span class="text-lg flex-shrink-0">🧪</span>
+            <div>
+              <p class="text-sm font-semibold text-white">KMnO₄ : spots apparus mais illisibles</p>
+              <p class="text-xs text-slate-500 mt-0.5">Révélation partielle, mais taches floues et superposées — impossible de calculer les Rf.</p>
+            </div>
+          </li>
+          <li class="flex items-start gap-3 glass rounded-xl p-3" style="border-color: rgba(244,63,94,0.25)">
+            <span class="text-lg flex-shrink-0">🔁</span>
+            <div>
+              <p class="text-sm font-semibold text-white">Deuxième essai : échec confirmé</p>
+              <p class="text-xs text-slate-500 mt-0.5">Malgré l'ajustement du protocole, résultats similaires — la méthode n'était pas adaptée à nos conditions.</p>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Analyse critique -->
+    <div class="glass rounded-2xl p-7 mb-10 reveal" style="border-color: rgba(168,85,247,0.2)">
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-12 h-12 rounded-xl flex items-center justify-center" style="background: rgba(168,85,247,0.12); border: 1px solid rgba(168,85,247,0.3)">
+          <i data-lucide="brain-circuit" class="w-6 h-6 text-violet-400"></i>
+        </div>
+        <div>
+          <h3 class="font-bold text-white text-lg">Analyse critique</h3>
+          <p class="text-xs text-slate-500">Pourquoi la CCM n'a pas fonctionné dans nos conditions</p>
+        </div>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-4">
+        <div class="glass rounded-xl p-5 card-hover">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="text-xl">⚗️</span>
+            <h4 class="font-semibold text-violet-300 text-sm">Concentration trop faible</h4>
+          </div>
+          <p class="text-xs text-slate-400 leading-relaxed">Les composants déposés étaient trop peu concentrés pour être détectables après migration.</p>
+        </div>
+        <div class="glass rounded-xl p-5 card-hover">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="text-xl">🔬</span>
+            <h4 class="font-semibold text-violet-300 text-sm">Révélateur non adapté</h4>
+          </div>
+          <p class="text-xs text-slate-400 leading-relaxed">L'UV et le KMnO₄ ne révèlent pas efficacement les terpènes / alcools volatils testés.</p>
+        </div>
+        <div class="glass rounded-xl p-5 card-hover">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="text-xl">💧</span>
+            <h4 class="font-semibold text-violet-300 text-sm">Phase mobile inadaptée</h4>
+          </div>
+          <p class="text-xs text-slate-400 leading-relaxed">Le solvant choisi avait probablement une polarité inadéquate — migration anormale.</p>
+        </div>
+        <div class="glass rounded-xl p-5 card-hover">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="text-xl">🌫️</span>
+            <h4 class="font-semibold text-violet-300 text-sm">Migration diffuse</h4>
+          </div>
+          <p class="text-xs text-slate-400 leading-relaxed">Les molécules très volatiles peuvent s'évaporer pendant l'élution, donnant des taches floues.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Placeholders photos CCM -->
+    <div class="grid md:grid-cols-2 gap-5 mb-10">
+      <figure class="photo-card reveal" data-lightbox data-title="CCM — après élution" data-caption="Plaque chromatographique après migration du solvant (avant révélation)">
+        <div class="ph-wrap">
+          <span class="ph-badge">CCM · Élution</span>
+          <div class="ph-zoom"><i data-lucide="maximize-2" class="w-3 h-3 text-cyan-400"></i></div>
+          <img src="images/ccm-01.jpg" alt="Plaque CCM après élution" onerror="this.parentElement.classList.add('missing')">
+          <div class="ph-placeholder">
+            <div class="ph-icon"><i data-lucide="image-off" class="w-5 h-5 text-cyan-400/60"></i></div>
+            <span>Photo à placer</span>
+            <span class="text-slate-600">images/ccm-01.jpg</span>
+          </div>
+          <div class="ph-overlay"></div>
+          <div class="ph-scan"></div>
+        </div>
+        <div class="ph-caption">
+          <p class="text-sm font-semibold text-white">CCM — après élution</p>
+          <p class="text-xs text-slate-500 mt-0.5">Plaque avant révélation</p>
+        </div>
+      </figure>
+      <figure class="photo-card reveal" data-lightbox data-title="CCM — révélation KMnO₄" data-caption="Plaque après trempage dans le permanganate de potassium — spots partiels et illisibles">
+        <div class="ph-wrap">
+          <span class="ph-badge">CCM · KMnO₄</span>
+          <div class="ph-zoom"><i data-lucide="maximize-2" class="w-3 h-3 text-cyan-400"></i></div>
+          <img src="images/ccm-02.jpg" alt="Plaque CCM après révélation au permanganate" onerror="this.parentElement.classList.add('missing')">
+          <div class="ph-placeholder">
+            <div class="ph-icon"><i data-lucide="image-off" class="w-5 h-5 text-cyan-400/60"></i></div>
+            <span>Photo à placer</span>
+            <span class="text-slate-600">images/ccm-02.jpg</span>
+          </div>
+          <div class="ph-overlay"></div>
+          <div class="ph-scan"></div>
+        </div>
+        <div class="ph-caption">
+          <p class="text-sm font-semibold text-white">CCM — révélation KMnO₄</p>
+          <p class="text-xs text-slate-500 mt-0.5">Spots apparus mais illisibles</p>
+        </div>
+      </figure>
+    </div>
+
+    <!-- Conclusion CCM -->
+    <div class="glass-cyan rounded-2xl p-7 reveal">
+      <div class="flex flex-col md:flex-row items-start md:items-center gap-5">
+        <div class="w-14 h-14 rounded-2xl flex items-center justify-center flex-shrink-0" style="background: rgba(34,211,238,0.12); border: 1px solid rgba(34,211,238,0.3)">
+          <i data-lucide="git-branch" class="w-7 h-7 text-cyan-400"></i>
+        </div>
+        <div class="flex-1">
+          <p class="text-xs text-cyan-400 uppercase tracking-widest font-bold mb-2">Décision scientifique</p>
+          <p class="text-white text-base md:text-lg leading-relaxed">
+            La CCM s'est révélée <strong class="text-cyan-300">non exploitable dans nos conditions de laboratoire</strong>. Nous avons donc pivoté vers deux méthodes plus adaptées à notre problématique : l'<strong class="text-white">antibiogramme</strong> et la <strong class="text-white">CMI</strong> — qui ont donné des résultats probants.
+          </p>
+          <div class="flex flex-wrap gap-2 mt-4">
+            <span class="glass rounded-full px-3 py-1 text-xs text-rose-300" style="border-color: rgba(244,63,94,0.25)">❌ CCM abandonnée</span>
+            <span class="glass rounded-full px-3 py-1 text-xs text-emerald-300" style="border-color: rgba(16,185,129,0.25)">✅ ATB + CMI retenus</span>
+            <span class="glass rounded-full px-3 py-1 text-xs text-cyan-300" style="border-color: rgba(34,211,238,0.25)">🎓 Un échec = un apprentissage</span>
+          </div>
         </div>
       </div>
     </div>
@@ -726,6 +1151,25 @@ em.sci { font-style: italic; font-weight: 500; }
         <span class="text-sm text-slate-300">Pas d'inhibition / croissance</span>
       </div>
     </div>
+
+    <!-- Photo résultats finaux -->
+    <figure class="photo-card reveal mb-8 max-w-4xl mx-auto" data-lightbox data-title="Lecture comparative des résultats" data-caption="Plaques labellisées S. epi et P. are après incubation — comparaison antibiogramme vs CMI">
+      <div class="ph-wrap" style="aspect-ratio: 16/10;">
+        <span class="ph-badge">Résultats · Lecture</span>
+        <div class="ph-zoom"><i data-lucide="maximize-2" class="w-3 h-3 text-cyan-400"></i></div>
+        <img src="images/manip-05-resultats-final.jpg" alt="Lecture finale des résultats" onerror="this.parentElement.classList.add('missing')">
+        <div class="ph-placeholder">
+          <div class="ph-icon"><i data-lucide="image-off" class="w-5 h-5 text-cyan-400/60"></i></div>
+          <span>images/manip-05-resultats-final.jpg</span>
+        </div>
+        <div class="ph-overlay"></div>
+        <div class="ph-scan"></div>
+      </div>
+      <div class="ph-caption">
+        <p class="text-sm font-semibold text-white"><em class="sci">S. epidermidis</em> vs <em class="sci">P. aeruginosa</em> — lecture comparative</p>
+        <p class="text-xs text-slate-500 mt-0.5">Photo prise après 24 h d'incubation · antibiogramme + CMI</p>
+      </div>
+    </figure>
 
     <div class="flex flex-wrap justify-center gap-2 mb-8 reveal" id="tabs"></div>
 
@@ -838,6 +1282,119 @@ em.sci { font-style: italic; font-weight: 500; }
             <strong class="text-cyan-300">Tous les composants d'un parfum ne sont pas équivalents</strong> — certains, comme le linalool, modifient réellement la flore bactérienne de la peau. D'autres, comme le limonene ou l'alcool dilué, ne montrent pas d'effet dans nos conditions de laboratoire.
           </p>
         </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════ MANIPULATIONS EXPÉRIMENTALES ════════════ -->
+<section id="manips" class="py-24 px-4">
+  <div class="max-w-7xl mx-auto">
+
+    <div class="text-center mb-16 reveal">
+      <div class="section-tag mb-4" style="color: #10b981"><i data-lucide="camera" class="w-3 h-3"></i> Preuves expérimentales</div>
+      <h2 class="text-4xl md:text-5xl font-black">Nos <span class="gradient-text">Manipulations</span></h2>
+      <p class="text-slate-400 max-w-2xl mx-auto mt-4 text-sm leading-relaxed">
+        Les photos prises au laboratoire pendant nos séances. Clique sur une image pour l'agrandir.
+      </p>
+    </div>
+
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+
+      <figure class="photo-card reveal" data-lightbox data-title="Préparation sous hotte" data-caption="Disposition des tubes de dilution en conditions stériles sous hotte à flux laminaire" style="transition-delay: 0.05s">
+        <div class="ph-wrap">
+          <span class="ph-badge">CMI · Dilutions</span>
+          <div class="ph-zoom"><i data-lucide="maximize-2" class="w-3 h-3 text-cyan-400"></i></div>
+          <img src="images/manip-01-hotte.jpg" alt="Préparation des dilutions sous hotte" onerror="this.parentElement.classList.add('missing')">
+          <div class="ph-placeholder">
+            <div class="ph-icon"><i data-lucide="image-off" class="w-5 h-5 text-cyan-400/60"></i></div>
+            <span>images/manip-01-hotte.jpg</span>
+          </div>
+          <div class="ph-overlay"></div>
+          <div class="ph-scan"></div>
+        </div>
+        <div class="ph-caption">
+          <p class="text-sm font-semibold text-white">Préparation sous hotte</p>
+          <p class="text-xs text-slate-500 mt-0.5">Tubes de dilution en conditions stériles</p>
+        </div>
+      </figure>
+
+      <figure class="photo-card reveal" data-lightbox data-title="Poste de travail" data-caption="Boîtes Petri préparées (gélose sang, Mueller-Hinton) et instruments stériles prêts à l'emploi" style="transition-delay: 0.1s">
+        <div class="ph-wrap">
+          <span class="ph-badge">Setup · Labo</span>
+          <div class="ph-zoom"><i data-lucide="maximize-2" class="w-3 h-3 text-cyan-400"></i></div>
+          <img src="images/manip-02-poste-travail.jpg" alt="Poste de travail au laboratoire" onerror="this.parentElement.classList.add('missing')">
+          <div class="ph-placeholder">
+            <div class="ph-icon"><i data-lucide="image-off" class="w-5 h-5 text-cyan-400/60"></i></div>
+            <span>images/manip-02-poste-travail.jpg</span>
+          </div>
+          <div class="ph-overlay"></div>
+          <div class="ph-scan"></div>
+        </div>
+        <div class="ph-caption">
+          <p class="text-sm font-semibold text-white">Poste de travail</p>
+          <p class="text-xs text-slate-500 mt-0.5">Géloses, instruments, bec Bunsen</p>
+        </div>
+      </figure>
+
+      <figure class="photo-card reveal" data-lightbox data-title="Stocks chimiques" data-caption="Flacons de Linalool (Lina.l · C₁₀H₁₈O), Limonène et Éthanol absolu 99.8 % utilisés pour l'étude" style="transition-delay: 0.15s">
+        <div class="ph-wrap">
+          <span class="ph-badge">Chimie · Stocks</span>
+          <div class="ph-zoom"><i data-lucide="maximize-2" class="w-3 h-3 text-cyan-400"></i></div>
+          <img src="images/manip-03-stocks-chimiques.jpg" alt="Stocks chimiques : Linalool, Limonène, Éthanol" onerror="this.parentElement.classList.add('missing')">
+          <div class="ph-placeholder">
+            <div class="ph-icon"><i data-lucide="image-off" class="w-5 h-5 text-cyan-400/60"></i></div>
+            <span>images/manip-03-stocks-chimiques.jpg</span>
+          </div>
+          <div class="ph-overlay"></div>
+          <div class="ph-scan"></div>
+        </div>
+        <div class="ph-caption">
+          <p class="text-sm font-semibold text-white">Stocks chimiques</p>
+          <p class="text-xs text-slate-500 mt-0.5">Linalool · Limonène · Éthanol absolu</p>
+        </div>
+      </figure>
+
+      <figure class="photo-card reveal" data-lightbox data-title="Antibiogramme — géloses ensemencées" data-caption="6 boîtes Petri avec disques imbibés des différents composants, avant incubation 24h à 37°C" style="transition-delay: 0.2s">
+        <div class="ph-wrap">
+          <span class="ph-badge">Antibiogramme</span>
+          <div class="ph-zoom"><i data-lucide="maximize-2" class="w-3 h-3 text-cyan-400"></i></div>
+          <img src="images/manip-04-antibiogramme.jpg" alt="Antibiogramme - 6 géloses avec disques" onerror="this.parentElement.classList.add('missing')">
+          <div class="ph-placeholder">
+            <div class="ph-icon"><i data-lucide="image-off" class="w-5 h-5 text-cyan-400/60"></i></div>
+            <span>images/manip-04-antibiogramme.jpg</span>
+          </div>
+          <div class="ph-overlay"></div>
+          <div class="ph-scan"></div>
+        </div>
+        <div class="ph-caption">
+          <p class="text-sm font-semibold text-white">Antibiogramme — ensemencement</p>
+          <p class="text-xs text-slate-500 mt-0.5">6 géloses avec disques imbibés</p>
+        </div>
+      </figure>
+
+      <figure class="photo-card reveal" data-lightbox data-title="Lecture comparative S. epi / P. aeru" data-caption="Plaques labellisées après incubation — lecture comparative antibiogramme vs CMI sur S. epidermidis et P. aeruginosa" style="transition-delay: 0.25s">
+        <div class="ph-wrap">
+          <span class="ph-badge">Lecture · Résultats</span>
+          <div class="ph-zoom"><i data-lucide="maximize-2" class="w-3 h-3 text-cyan-400"></i></div>
+          <img src="images/manip-05-resultats-final.jpg" alt="Lecture finale des résultats" onerror="this.parentElement.classList.add('missing')">
+          <div class="ph-placeholder">
+            <div class="ph-icon"><i data-lucide="image-off" class="w-5 h-5 text-cyan-400/60"></i></div>
+            <span>images/manip-05-resultats-final.jpg</span>
+          </div>
+          <div class="ph-overlay"></div>
+          <div class="ph-scan"></div>
+        </div>
+        <div class="ph-caption">
+          <p class="text-sm font-semibold text-white">Lecture des résultats</p>
+          <p class="text-xs text-slate-500 mt-0.5"><em class="sci">S. epi</em> vs <em class="sci">P. aeru</em> — ATB + CMI</p>
+        </div>
+      </figure>
+
+      <div class="glass-cyan rounded-2xl p-6 reveal flex flex-col justify-center items-center text-center" style="transition-delay: 0.3s">
+        <i data-lucide="shield-check" class="w-10 h-10 text-cyan-400 mb-3"></i>
+        <p class="text-sm font-semibold text-white mb-2">Manipulations réalisées au laboratoire STL</p>
+        <p class="text-xs text-slate-500 leading-relaxed">Chaque photo est une preuve de notre démarche expérimentale, de la préparation stérile à la lecture finale des résultats.</p>
       </div>
     </div>
   </div>
@@ -1091,6 +1648,18 @@ em.sci { font-style: italic; font-weight: 500; }
     </div>
   </div>
 </section>
+
+<!-- ════════════ LIGHTBOX ════════════ -->
+<div id="lightbox" class="lightbox" aria-hidden="true">
+  <button class="lightbox-close" aria-label="Fermer"><i data-lucide="x" class="w-5 h-5"></i></button>
+  <div class="lightbox-inner" onclick="event.stopPropagation()">
+    <img id="lightbox-img" src="" alt="">
+    <div class="lightbox-caption">
+      <div class="lb-title" id="lightbox-title"></div>
+      <div id="lightbox-caption-text" class="text-slate-400 text-sm"></div>
+    </div>
+  </div>
+</div>
 
 <!-- ════════════ FOOTER ════════════ -->
 <footer class="py-8 px-4" style="border-top: 1px solid rgba(255,255,255,0.05)">
@@ -1375,6 +1944,46 @@ window.addEventListener('scroll', () => {
 });
 
 // ═══════════════════════════════════════════════
+// LIGHTBOX
+// ═══════════════════════════════════════════════
+function initLightbox() {
+  const lb = document.getElementById('lightbox');
+  const lbImg = document.getElementById('lightbox-img');
+  const lbTitle = document.getElementById('lightbox-title');
+  const lbCap = document.getElementById('lightbox-caption-text');
+  const closeBtn = lb.querySelector('.lightbox-close');
+
+  function open(card) {
+    const img = card.querySelector('img');
+    if (!img || card.querySelector('.ph-wrap.missing')) return;
+    lbImg.src = img.src;
+    lbImg.alt = img.alt || '';
+    lbTitle.textContent = card.dataset.title || '';
+    lbCap.textContent = card.dataset.caption || '';
+    lb.classList.add('open');
+    lb.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function close() {
+    lb.classList.remove('open');
+    lb.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
+
+  document.querySelectorAll('[data-lightbox]').forEach(card => {
+    card.addEventListener('click', (e) => {
+      e.preventDefault();
+      open(card);
+    });
+  });
+
+  lb.addEventListener('click', close);
+  closeBtn.addEventListener('click', (e) => { e.stopPropagation(); close(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+}
+
+// ═══════════════════════════════════════════════
 // INIT
 // ═══════════════════════════════════════════════
 document.addEventListener('DOMContentLoaded', () => {
@@ -1384,6 +1993,7 @@ document.addEventListener('DOMContentLoaded', () => {
   renderTabs();
   renderTable('Linalool');
   initCharts();
+  initLightbox();
 });
 </script>
 
