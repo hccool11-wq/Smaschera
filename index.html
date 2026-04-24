@@ -2109,6 +2109,34 @@ function initLightbox() {
 // ═══════════════════════════════════════════════
 // GIGACHAD EASTER EGG — Sofiane
 // ═══════════════════════════════════════════════
+// Audio sources (tried in order). Local first = most reliable (no CORS,
+// no hotlink protection). See /audio/README.md to grab the file.
+const GIGA_AUDIO_SOURCES = [
+  'audio/gigachad.mp3',
+  'https://www.myinstants.com/media/sounds/can-you-feel-my-heart-gigachad.mp3'
+];
+
+// Preload the audio as early as possible so the first click plays
+// without the buffering delay that usually kills the meme effect.
+const gigaAudio = new Audio();
+gigaAudio.preload = 'auto';
+gigaAudio.volume = 0.55;
+
+let gigaSrcIdx = 0;
+function gigaLoadNextSource() {
+  if (gigaSrcIdx >= GIGA_AUDIO_SOURCES.length) {
+    console.log('[Gigachad] Aucune source audio disponible — easter egg silencieux.');
+    return;
+  }
+  gigaAudio.src = GIGA_AUDIO_SOURCES[gigaSrcIdx++];
+  gigaAudio.load();
+}
+gigaAudio.addEventListener('error', () => {
+  console.log('[Gigachad] Source audio en erreur :', gigaAudio.src, '— essai suivant…');
+  gigaLoadNextSource();
+}, { passive: true });
+gigaLoadNextSource();
+
 function initGigachad() {
   const card = document.getElementById('team-sofiane');
   if (!card) return;
@@ -2121,13 +2149,6 @@ function initGigachad() {
     "L'homme qui se pique à la testo sans prendre un pet de muscle"
   ];
 
-  let audio = null;
-  try {
-    audio = new Audio('https://www.myinstants.com/media/sounds/can-you-feel-my-heart-gigachad.mp3');
-    audio.volume = 0.55;
-    audio.preload = 'auto';
-  } catch (e) { /* noop */ }
-
   let lastIdx = -1;
   function pickPhrase() {
     let i;
@@ -2137,22 +2158,26 @@ function initGigachad() {
     return phrases[i];
   }
 
+  // Use capture-phase handler + stopImmediatePropagation so no other
+  // global listener (lightbox, nav scroll, etc.) intercepts the click.
   card.addEventListener('click', (e) => {
     e.preventDefault();
     e.stopPropagation();
+    e.stopImmediatePropagation();
 
-    // Reset + replay animation
+    // Replay animation from scratch
     card.classList.remove('gigachad-active');
     void card.offsetWidth;
     card.classList.add('gigachad-active');
 
-    // Audio
-    if (audio) {
-      try {
-        audio.currentTime = 0;
-        const p = audio.play();
-        if (p && typeof p.catch === 'function') p.catch(() => {});
-      } catch (err) { /* silently ignore autoplay issues */ }
+    // Play audio — catch any autoplay / network / CORS failure and log
+    // it explicitly so the user can diagnose via DevTools if needed.
+    gigaAudio.currentTime = 0;
+    const p = gigaAudio.play();
+    if (p && typeof p.then === 'function') {
+      p.catch(error => {
+        console.log('Erreur audio:', error);
+      });
     }
 
     // Meme bubble
@@ -2165,7 +2190,7 @@ function initGigachad() {
 
     setTimeout(() => { bubble.remove(); }, 2300);
     setTimeout(() => { card.classList.remove('gigachad-active'); }, 2500);
-  });
+  }, true); // capture phase — runs before any bubbling listener
 }
 
 // ═══════════════════════════════════════════════
