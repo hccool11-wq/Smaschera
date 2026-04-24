@@ -2109,33 +2109,42 @@ function initLightbox() {
 // ═══════════════════════════════════════════════
 // GIGACHAD EASTER EGG — Sofiane
 // ═══════════════════════════════════════════════
-// Audio sources (tried in order). Local first = most reliable (no CORS,
-// no hotlink protection). See /audio/README.md to grab the file.
-const GIGA_AUDIO_SOURCES = [
-  'audio/gigachad.mp3',
-  'https://www.myinstants.com/media/sounds/can-you-feel-my-heart-gigachad.mp3'
-];
+// Local path relative to index.html. Works under file:// on Windows/Edge
+// because the browser resolves it to file:///C:/.../audio/gigachad.mp3
+const GIGA_AUDIO_SRC = 'audio/gigachad.mp3';
 
-// Preload the audio as early as possible so the first click plays
-// without the buffering delay that usually kills the meme effect.
-const gigaAudio = new Audio();
-gigaAudio.preload = 'auto';
-gigaAudio.volume = 0.55;
+// Keep a single in-flight instance so rapid clicks don't layer sounds.
+let gigaAudioInstance = null;
 
-let gigaSrcIdx = 0;
-function gigaLoadNextSource() {
-  if (gigaSrcIdx >= GIGA_AUDIO_SOURCES.length) {
-    console.log('[Gigachad] Aucune source audio disponible — easter egg silencieux.');
-    return;
+function playGigaAudio() {
+  // Stop and discard any previous instance to start fresh.
+  if (gigaAudioInstance) {
+    try { gigaAudioInstance.pause(); } catch (_) {}
+    gigaAudioInstance = null;
   }
-  gigaAudio.src = GIGA_AUDIO_SOURCES[gigaSrcIdx++];
-  gigaAudio.load();
+
+  // Create a brand-new Audio element on every click. This is the most
+  // reliable pattern under file:// because:
+  //   1. we never hit the "no supported sources" stuck state that a
+  //      preloaded element enters after a failed fetch,
+  //   2. the first play() call is guaranteed to be inside a user gesture
+  //      so autoplay policies never block it.
+  gigaAudioInstance = new Audio(GIGA_AUDIO_SRC);
+  gigaAudioInstance.preload = 'auto';
+  gigaAudioInstance.volume = 0.55;
+
+  const p = gigaAudioInstance.play();
+  if (p && typeof p.then === 'function') {
+    p.catch(error => {
+      console.log('Erreur audio:', error);
+      try {
+        const absolute = new URL(GIGA_AUDIO_SRC, location.href).href;
+        console.log('[Gigachad] Chemin tenté :', absolute);
+        console.log('[Gigachad] Vérifie que gigachad.mp3 est bien dans /audio/ (minuscules, .mp3).');
+      } catch (_) {}
+    });
+  }
 }
-gigaAudio.addEventListener('error', () => {
-  console.log('[Gigachad] Source audio en erreur :', gigaAudio.src, '— essai suivant…');
-  gigaLoadNextSource();
-}, { passive: true });
-gigaLoadNextSource();
 
 function initGigachad() {
   const card = document.getElementById('team-sofiane');
@@ -2158,27 +2167,19 @@ function initGigachad() {
     return phrases[i];
   }
 
-  // Use capture-phase handler + stopImmediatePropagation so no other
-  // global listener (lightbox, nav scroll, etc.) intercepts the click.
+  // Capture-phase + stopImmediatePropagation guarantees the lightbox
+  // (or any later-attached listener) never intercepts this click.
   card.addEventListener('click', (e) => {
     e.preventDefault();
     e.stopPropagation();
     e.stopImmediatePropagation();
 
-    // Replay animation from scratch
+    // Replay the zoom animation from scratch
     card.classList.remove('gigachad-active');
     void card.offsetWidth;
     card.classList.add('gigachad-active');
 
-    // Play audio — catch any autoplay / network / CORS failure and log
-    // it explicitly so the user can diagnose via DevTools if needed.
-    gigaAudio.currentTime = 0;
-    const p = gigaAudio.play();
-    if (p && typeof p.then === 'function') {
-      p.catch(error => {
-        console.log('Erreur audio:', error);
-      });
-    }
+    playGigaAudio();
 
     // Meme bubble
     const prev = card.querySelector('.giga-bubble');
@@ -2190,7 +2191,7 @@ function initGigachad() {
 
     setTimeout(() => { bubble.remove(); }, 2300);
     setTimeout(() => { card.classList.remove('gigachad-active'); }, 2500);
-  }, true); // capture phase — runs before any bubbling listener
+  }, true);
 }
 
 // ═══════════════════════════════════════════════
