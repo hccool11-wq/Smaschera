@@ -155,6 +155,151 @@ body { background: #0f172a; color: #f1f5f9; font-family: 'Inter', system-ui, san
 
 em.sci { font-style: italic; font-weight: 500; }
 
+/* ═══ Team cards (hero) ═══ */
+.team-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  position: relative;
+}
+.team-avatar {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid;
+  background: #1e293b;
+  position: relative;
+  transition: transform 0.35s ease, box-shadow 0.35s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.team-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.6s ease, filter 0.3s ease;
+}
+.team-avatar .team-fallback {
+  display: none;
+  font-size: 36px;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, rgba(34,211,238,0.1), rgba(168,85,247,0.1));
+}
+.team-card:hover .team-avatar { transform: translateY(-4px) scale(1.04); }
+.team-card:hover .team-avatar img { transform: scale(1.05); }
+.team-name {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.team-card-rose .team-avatar { border-color: #f43f5e; }
+.team-card-rose:hover .team-avatar { box-shadow: 0 10px 36px rgba(244,63,94,0.35), 0 0 0 4px rgba(244,63,94,0.12); }
+.team-card-rose .team-name { color: #fda4af; }
+.team-card-cyan .team-avatar { border-color: #22d3ee; }
+.team-card-cyan:hover .team-avatar { box-shadow: 0 10px 36px rgba(34,211,238,0.35), 0 0 0 4px rgba(34,211,238,0.12); }
+.team-card-cyan .team-name { color: #67e8f9; }
+.team-card-violet .team-avatar { border-color: #a855f7; }
+.team-card-violet:hover .team-avatar { box-shadow: 0 10px 36px rgba(168,85,247,0.35), 0 0 0 4px rgba(168,85,247,0.12); }
+.team-card-violet .team-name { color: #c4b5fd; }
+.team-card-violet { cursor: pointer; }
+.team-card-violet::after {
+  content: '✨';
+  position: absolute;
+  top: -6px;
+  right: -2px;
+  font-size: 16px;
+  animation: sparkle-twinkle 2.2s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes sparkle-twinkle {
+  0%, 100% { opacity: 0.4; transform: scale(0.8) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1.1) rotate(20deg); }
+}
+
+/* ═══ GIGACHAD Easter Egg ═══ */
+@keyframes gigachad-zoom {
+  0%   { transform: scale(1)    rotate(0deg);   filter: saturate(1)   contrast(1)   brightness(1); }
+  15%  { transform: scale(1.35) rotate(-4deg);  filter: saturate(1.4) contrast(1.25) brightness(1.1); }
+  30%  { transform: scale(1.75) rotate(3deg);   filter: saturate(1.9) contrast(1.45) brightness(1.18) hue-rotate(-5deg); }
+  50%  { transform: scale(2)    rotate(-2deg);  filter: saturate(2.2) contrast(1.55) brightness(1.22) hue-rotate(5deg); }
+  70%  { transform: scale(1.75) rotate(4deg);   filter: saturate(1.9) contrast(1.45) brightness(1.18); }
+  85%  { transform: scale(1.35) rotate(-3deg);  filter: saturate(1.4) contrast(1.25) brightness(1.1); }
+  100% { transform: scale(1)    rotate(0deg);   filter: saturate(1)   contrast(1)   brightness(1); }
+}
+.team-card.gigachad-active {
+  z-index: 90;
+}
+.team-card.gigachad-active .team-avatar {
+  animation: gigachad-zoom 2.4s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+  box-shadow: 0 20px 80px rgba(168,85,247,0.6), 0 0 0 6px rgba(168,85,247,0.25) !important;
+}
+.team-card.gigachad-active .team-avatar::before {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, #a855f7, #22d3ee, #f43f5e, #f59e0b, #a855f7);
+  filter: blur(12px);
+  opacity: 0.6;
+  z-index: -1;
+  animation: giga-ring-spin 1.2s linear infinite;
+}
+@keyframes giga-ring-spin {
+  to { transform: rotate(360deg); }
+}
+
+.giga-bubble {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 14px);
+  transform: translateX(-50%) scale(0);
+  transform-origin: bottom center;
+  background: #ffffff;
+  color: #0f172a;
+  font-family: 'Impact', 'Arial Black', system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  padding: 10px 16px;
+  border-radius: 14px;
+  max-width: 260px;
+  text-align: center;
+  box-shadow: 0 8px 28px rgba(0,0,0,0.5), 0 0 0 3px rgba(168,85,247,0.6);
+  line-height: 1.25;
+  animation: bubble-pop 2.2s ease-in-out forwards;
+  pointer-events: none;
+  white-space: normal;
+  z-index: 100;
+}
+.giga-bubble::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0; height: 0;
+  border: 10px solid transparent;
+  border-top-color: #ffffff;
+  border-bottom: 0;
+  filter: drop-shadow(0 3px 2px rgba(0,0,0,0.3));
+}
+@keyframes bubble-pop {
+  0%   { transform: translateX(-50%) scale(0)    rotate(-8deg); opacity: 0; }
+  15%  { transform: translateX(-50%) scale(1.15) rotate(3deg);  opacity: 1; }
+  25%  { transform: translateX(-50%) scale(0.95) rotate(-2deg); }
+  35%  { transform: translateX(-50%) scale(1)    rotate(1deg); }
+  80%  { transform: translateX(-50%) scale(1)    rotate(0deg);  opacity: 1; }
+  100% { transform: translateX(-50%) scale(0.8)  rotate(-3deg); opacity: 0; }
+}
+
 /* ═══ Photo cards & Lightbox ═══ */
 .photo-card {
   position: relative;
@@ -304,7 +449,7 @@ em.sci { font-style: italic; font-weight: 500; }
       <div class="w-7 h-7 rounded-lg flex items-center justify-center" style="background: linear-gradient(135deg,#22d3ee,#a855f7)">
         <i data-lucide="flask-conical" class="w-4 h-4 text-white"></i>
       </div>
-      <span class="text-xs font-bold tracking-widest text-cyan-400 uppercase">STL · 2024</span>
+      <span class="text-xs font-bold tracking-widest text-cyan-400 uppercase">STL · 2024-2026</span>
     </div>
     <div class="hidden md:flex items-center gap-1 overflow-x-auto">
       <a href="#hero" class="px-2 py-1.5 text-xs text-slate-400 hover:text-cyan-400 transition-colors rounded-lg hover:bg-cyan-400/5 whitespace-nowrap">Accueil</a>
@@ -353,10 +498,28 @@ em.sci { font-style: italic; font-weight: 500; }
       « Est-ce que certains composants du parfum ont un impact sur le microbiote cutané ? »
     </p>
 
-    <div style="animation: fadeUp 0.7s ease both; animation-delay: 0.85s;" class="flex flex-wrap justify-center gap-3 mb-12">
-      <span class="glass px-5 py-2 rounded-full text-sm font-semibold text-rose-300" style="border: 1px solid rgba(244,63,94,0.3);">👩‍🔬 Manon</span>
-      <span class="glass px-5 py-2 rounded-full text-sm font-semibold text-cyan-300" style="border: 1px solid rgba(34,211,238,0.3);">👨‍🔬 Enzo</span>
-      <span class="glass px-5 py-2 rounded-full text-sm font-semibold text-violet-300" style="border: 1px solid rgba(168,85,247,0.3);">👨‍🔬 Sofiane</span>
+    <div style="animation: fadeUp 0.7s ease both; animation-delay: 0.85s;" class="flex flex-wrap justify-center items-start gap-6 md:gap-10 mb-12">
+      <div class="team-card team-card-rose">
+        <div class="team-avatar">
+          <img src="images/manon.jpg" alt="Manon" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+          <div class="team-fallback">👩‍🔬</div>
+        </div>
+        <div class="team-name">Manon</div>
+      </div>
+      <div class="team-card team-card-cyan">
+        <div class="team-avatar">
+          <img src="images/enzo.jpg" alt="Enzo" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+          <div class="team-fallback">👨‍🔬</div>
+        </div>
+        <div class="team-name">Enzo</div>
+      </div>
+      <div class="team-card team-card-violet" id="team-sofiane" title="Clique sur Sofiane 👀">
+        <div class="team-avatar">
+          <img src="images/sofiane.jpg" alt="Sofiane" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+          <div class="team-fallback">👨‍🔬</div>
+        </div>
+        <div class="team-name">Sofiane</div>
+      </div>
     </div>
 
     <div style="animation: fadeUp 0.7s ease both; animation-delay: 1s;" class="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-3xl mx-auto">
@@ -1061,46 +1224,6 @@ em.sci { font-style: italic; font-weight: 500; }
       </div>
     </div>
 
-    <!-- Placeholders photos CCM -->
-    <div class="grid md:grid-cols-2 gap-5 mb-10">
-      <figure class="photo-card reveal" data-lightbox data-title="CCM — après élution" data-caption="Plaque chromatographique après migration du solvant (avant révélation)">
-        <div class="ph-wrap">
-          <span class="ph-badge">CCM · Élution</span>
-          <div class="ph-zoom"><i data-lucide="maximize-2" class="w-3 h-3 text-cyan-400"></i></div>
-          <img src="images/ccm-01.jpg" alt="Plaque CCM après élution" onerror="this.parentElement.classList.add('missing')">
-          <div class="ph-placeholder">
-            <div class="ph-icon"><i data-lucide="image-off" class="w-5 h-5 text-cyan-400/60"></i></div>
-            <span>Photo à placer</span>
-            <span class="text-slate-600">images/ccm-01.jpg</span>
-          </div>
-          <div class="ph-overlay"></div>
-          <div class="ph-scan"></div>
-        </div>
-        <div class="ph-caption">
-          <p class="text-sm font-semibold text-white">CCM — après élution</p>
-          <p class="text-xs text-slate-500 mt-0.5">Plaque avant révélation</p>
-        </div>
-      </figure>
-      <figure class="photo-card reveal" data-lightbox data-title="CCM — révélation KMnO₄" data-caption="Plaque après trempage dans le permanganate de potassium — spots partiels et illisibles">
-        <div class="ph-wrap">
-          <span class="ph-badge">CCM · KMnO₄</span>
-          <div class="ph-zoom"><i data-lucide="maximize-2" class="w-3 h-3 text-cyan-400"></i></div>
-          <img src="images/ccm-02.jpg" alt="Plaque CCM après révélation au permanganate" onerror="this.parentElement.classList.add('missing')">
-          <div class="ph-placeholder">
-            <div class="ph-icon"><i data-lucide="image-off" class="w-5 h-5 text-cyan-400/60"></i></div>
-            <span>Photo à placer</span>
-            <span class="text-slate-600">images/ccm-02.jpg</span>
-          </div>
-          <div class="ph-overlay"></div>
-          <div class="ph-scan"></div>
-        </div>
-        <div class="ph-caption">
-          <p class="text-sm font-semibold text-white">CCM — révélation KMnO₄</p>
-          <p class="text-xs text-slate-500 mt-0.5">Spots apparus mais illisibles</p>
-        </div>
-      </figure>
-    </div>
-
     <!-- Conclusion CCM -->
     <div class="glass-cyan rounded-2xl p-7 reveal">
       <div class="flex flex-col md:flex-row items-start md:items-center gap-5">
@@ -1668,7 +1791,7 @@ em.sci { font-style: italic; font-weight: 500; }
       <div class="w-5 h-5 rounded flex items-center justify-center" style="background: linear-gradient(135deg,#22d3ee,#a855f7)">
         <i data-lucide="flask-conical" class="w-3 h-3 text-white"></i>
       </div>
-      <span class="text-slate-500 text-xs">Projet Technologique STL · Terminale · 2024</span>
+      <span class="text-slate-500 text-xs">Projet Technologique STL · Terminale · 2024-2026</span>
     </div>
     <span class="text-slate-600 text-xs">Manon · Enzo · Sofiane</span>
     <span class="text-slate-700 text-xs font-mono">L'impact du Parfum sur le Microbiote Cutané</span>
@@ -1984,6 +2107,68 @@ function initLightbox() {
 }
 
 // ═══════════════════════════════════════════════
+// GIGACHAD EASTER EGG — Sofiane
+// ═══════════════════════════════════════════════
+function initGigachad() {
+  const card = document.getElementById('team-sofiane');
+  if (!card) return;
+
+  const phrases = [
+    'Expert en pipetage synchronisé',
+    "L'homme à tout faire",
+    'Élève moteur de la classe de TERM STL',
+    "C'est le Penicillium roqueforti du Roquefort",
+    "L'homme qui se pique à la testo sans prendre un pet de muscle"
+  ];
+
+  let audio = null;
+  try {
+    audio = new Audio('https://www.myinstants.com/media/sounds/can-you-feel-my-heart-gigachad.mp3');
+    audio.volume = 0.55;
+    audio.preload = 'auto';
+  } catch (e) { /* noop */ }
+
+  let lastIdx = -1;
+  function pickPhrase() {
+    let i;
+    do { i = Math.floor(Math.random() * phrases.length); }
+    while (i === lastIdx && phrases.length > 1);
+    lastIdx = i;
+    return phrases[i];
+  }
+
+  card.addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    // Reset + replay animation
+    card.classList.remove('gigachad-active');
+    void card.offsetWidth;
+    card.classList.add('gigachad-active');
+
+    // Audio
+    if (audio) {
+      try {
+        audio.currentTime = 0;
+        const p = audio.play();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      } catch (err) { /* silently ignore autoplay issues */ }
+    }
+
+    // Meme bubble
+    const prev = card.querySelector('.giga-bubble');
+    if (prev) prev.remove();
+    const bubble = document.createElement('div');
+    bubble.className = 'giga-bubble';
+    bubble.textContent = pickPhrase();
+    card.appendChild(bubble);
+
+    setTimeout(() => { bubble.remove(); }, 2300);
+    setTimeout(() => { card.classList.remove('gigachad-active'); }, 2500);
+  });
+}
+
+// ═══════════════════════════════════════════════
 // INIT
 // ═══════════════════════════════════════════════
 document.addEventListener('DOMContentLoaded', () => {
@@ -1994,6 +2179,7 @@ document.addEventListener('DOMContentLoaded', () => {
   renderTable('Linalool');
   initCharts();
   initLightbox();
+  initGigachad();
 });
 </script>
 

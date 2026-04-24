@@ -13,8 +13,9 @@ Si un fichier manque, la page affiche automatiquement un placeholder stylé
 | `manip-03-stocks-chimiques.jpg` | Flacons Linalool, Limonène, Éthanol absolu | Section Parfum + Galerie |
 | `manip-04-antibiogramme.jpg` | 6 géloses ensemencées avec disques imbibés | Section Méthodologie — Antibiogramme + Galerie |
 | `manip-05-resultats-final.jpg` | Lecture comparative *S. epi* / *P. aeruginosa* (antibiogramme + CMI) | Section Dashboard CMI + Galerie |
-| `ccm-01.jpg` | Plaque CCM après élution | Section CCM (optionnelle) |
-| `ccm-02.jpg` | Plaque CCM après révélation au permanganate | Section CCM (optionnelle) |
+| `manon.jpg` | Portrait de Manon | Section Hero — équipe |
+| `enzo.jpg` | Portrait de Enzo | Section Hero — équipe |
+| `sofiane.jpg` | Portrait de Sofiane (🥚 déclenche un easter egg au clic) | Section Hero — équipe |
 
 ## Recommandations
 
